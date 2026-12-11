@@ -1,0 +1,93 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: public/assets
+public_folder: /assets
+
+site_url: https://your-domain.com
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: "siteConfig"
+    label: "Site Settings"
+    files:
+      - label: "General & SEO"
+        name: "general"
+        file: "src/content/site.json"
+        fields:
+          - { label: "Name", name: "name", widget: "string" }
+          - { label: "Title/Role", name: "title", widget: "string" }
+          - { label: "Hero Tagline", name: "tagline", widget: "string" }
+          - { label: "Bio", name: "bio", widget: "markdown" }
+          - { label: "Email", name: "email", widget: "string" }
+          - { label: "Phone", name: "phone", widget: "string", required: false }
+          - { label: "WhatsApp URL", name: "whatsapp", widget: "string", required: false }
+          - { label: "Location", name: "location", widget: "string", required: false }
+          - { label: "Avatar Path", name: "avatar", widget: "string", required: false }
+
+          - label: "SEO"
+            name: "seo"
+            widget: "object"
+            fields:
+              - { label: "Default Title", name: "title", widget: "string" }
+              - { label: "Default Description", name: "description", widget: "text" }
+              - { label: "Open Graph Image URL", name: "ogImage", widget: "string", required: false }
+              - { label: "Twitter Handle", name: "twitterHandle", widget: "string", required: false }
+
+          - label: "Social Links"
+            name: "social"
+            widget: "list"
+            fields:
+              - { label: "Label", name: "label", widget: "string" }
+              - { label: "URL", name: "href", widget: "string" }
+              - { label: "Icon Name", name: "icon", widget: "string" }
+              - { label: "Aria Label", name: "ariaLabel", widget: "string", required: false }
+
+          - label: "Navigation"
+            name: "nav"
+            widget: "list"
+            fields:
+              - { label: "Label", name: "label", widget: "string" }
+              - { label: "Href", name: "href", widget: "string" }
+
+          - label: "Skills Categories"
+            name: "skills"
+            widget: "list"
+            fields:
+              - { label: "Category Name", name: "category", widget: "string" }
+              - label: "Items"
+                name: "items"
+                widget: "list"
+                fields:
+                  - { label: "Name", name: "name", widget: "string" }
+                  - { label: "Icon", name: "icon", widget: "string", required: false }
+                  - { label: "Proficiency (1-5)", name: "proficiency", widget: "number", min: 1, max: 5, required: false }
+
+  - name: "projects"
+    label: "Projects"
+    folder: "src/content/projects"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    preview_path: "projects/{{slug}}"
+    fields:
+      - { label: "Title", name: "title", widget: "string" }
+      - { label: "Tagline", name: "tagline", widget: "string" }
+      - { label: "Description (Markdown)", name: "body", widget: "markdown" }
+      - { label: "Hero Image", name: "heroImage", widget: "image" }
+      - { label: "Gallery Images", name: "images", widget: "list", required: false, field: { label: "Image", name: "image", widget: "image" } }
+      - { label: "Status", name: "status", widget: "select", options: ["live", "wip", "archived", "private"], default: "live" }
+      - { label: "Featured on Homepage?", name: "featured", widget: "boolean", default: false }
+      - { label: "Draft?", name: "draft", widget: "boolean", default: false }
+      - { label: "Start Date", name: "startDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: "End Date", name: "endDate", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: "Tech Stack", name: "tech", widget: "list", field: { label: "Tech", name: "item", widget: "string" } }
+      - { label: "Role", name: "role", widget: "string", required: false }
+      - label: "Links"
+        name: "links"
+        widget: "object"
+        fields:
+          - { label: "Live URL", name: "live", widget: "string", required: false }
+          - { label: "Repo URL", name: "repo", widget: "string", required: false }
+          - { label: "Case Study URL", name: "caseStudy", widget: "string", required: false }

@@ -1,0 +1,68 @@
+{
+  "name": "Your Name",
+  "title": "Developer & Researcher",
+  "tagline": "Building fast, purposeful web experiences with modern tooling.",
+  "bio": "Edit src/content/site.json to update your personal bio, skills, projects, and contact channels in one place.",
+  "email": "you@example.com",
+  "phone": "+20 100 000 0000",
+  "whatsapp": "https://wa.me/201000000000",
+  "location": "Egypt",
+  "avatar": "/favicon.svg",
+  "seo": {
+    "title": "Your Name | Portfolio & CV",
+    "description": "Personal portfolio and CV showcasing projects, skills, and contact channels."
+  },
+  "social": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/dranwr1",
+      "icon": "github",
+      "ariaLabel": "View GitHub Profile"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com",
+      "icon": "linkedin",
+      "ariaLabel": "View LinkedIn Profile"
+    },
+    {
+      "label": "Email",
+      "href": "mailto:you@example.com",
+      "icon": "mail",
+      "ariaLabel": "Send Email"
+    }
+  ],
+  "nav": [
+    { "label": "Work", "href": "/projects" },
+    { "label": "About", "href": "/#about" },
+    { "label": "Contact", "href": "/#contact" }
+  ],
+  "skills": [
+    {
+      "category": "Frontend",
+      "items": [
+        { "name": "Astro", "icon": "code", "proficiency": 5 },
+        { "name": "HTML / CSS / JS", "icon": "code", "proficiency": 5 },
+        { "name": "Tailwind CSS", "icon": "palette", "proficiency": 5 }
+      ]
+    },
+    {
+      "category": "Backend & Cloud",
+      "items": [
+        { "name": "Node.js", "icon": "server", "proficiency": 4 },
+        { "name": "Supabase / PostgreSQL", "icon": "database", "proficiency": 4 }
+      ]
+    },
+    {
+      "category": "Tools & Workflow",
+      "items": [
+        { "name": "Git / GitHub", "icon": "gitBranch", "proficiency": 5 },
+        { "name": "GitHub Codespaces", "icon": "cloud", "proficiency": 4 }
+      ]
+    }
+  ],
+  "theme": {
+    "primaryHue": 200,
+    "darkModeDefault": true
+  }
+}

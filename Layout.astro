@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  canonicalURL?: string;
+  noIndex?: boolean;
+}
+
+const { title, description, ogImage, canonicalURL, noIndex } = Astro.props;
+const siteEntries = await getCollection('siteConfig');
+const site = siteEntries[0].data;
+const siteBase = Astro.site || new URL('http://localhost:4321');
+const currentUrl = new URL(Astro.url.pathname, siteBase).toString();
+const finalOgImage = ogImage || site.seo.ogImage;
+const finalTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+---
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{finalTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL || currentUrl} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={currentUrl} />
+    <meta property="og:title" content={finalTitle} />
+    <meta property="og:description" content={description} />
+    {finalOgImage && <meta property="og:image" content={finalOgImage} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    {site.seo.twitterHandle && <meta name="twitter:site" content={site.seo.twitterHandle} />}
+    <meta name="twitter:title" content={finalTitle} />
+    <meta name="twitter:description" content={description} />
+    {finalOgImage && <meta name="twitter:image" content={finalOgImage} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="flex flex-col min-h-screen">
+    <slot />
+  </body>
+</html>

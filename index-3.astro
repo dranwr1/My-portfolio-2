@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+
+const site = (await getCollection('siteConfig'))[0].data;
+const projects = (await getCollection('projects', ({ data }) => !data.draft && data.status === 'live')).sort(
+  (a, b) => new Date(b.data.startDate || 0).getTime() - new Date(a.data.startDate || 0).getTime()
+);
+---
+
+<Layout title="All Projects" description={site.seo.description}>
+  <Header />
+  <main class="flex-1">
+    <section class="section pt-32" aria-labelledby="archive-heading">
+      <div class="container">
+        <header class="text-center max-w-2xl mx-auto mb-16">
+          <h1 id="archive-heading" class="font-display text-4xl md:text-5xl font-bold text-[var(--color-text)] mb-4">All Projects</h1>
+          <p class="text-[var(--color-text-muted)]">A chronological archive of professional and personal work.</p>
+        </header>
+
+        {projects.length > 0 ? (
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        ) : (
+          <div class="text-center py-20 text-[var(--color-text-muted)]">No projects published yet.</div>
+        )}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

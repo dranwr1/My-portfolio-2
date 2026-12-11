@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: theme('colors.brand.600');
+    --color-primary-hover: theme('colors.brand.700');
+    --color-secondary: theme('colors.slate.500');
+    --color-accent: theme('colors.amber.500');
+    --color-bg: theme('colors.slate.950');
+    --color-surface: theme('colors.slate.900');
+    --color-text: theme('colors.slate.50');
+    --color-text-muted: theme('colors.slate.400');
+    --color-border: theme('colors.slate.800');
+  }
+
+  :root:not(.dark) {
+    --color-bg: theme('colors.slate.50');
+    --color-surface: theme('colors.white');
+    --color-text: theme('colors.slate.900');
+    --color-text-muted: theme('colors.slate.600');
+    --color-border: theme('colors.slate.200');
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[var(--color-bg)] text-[var(--color-text)] antialiased transition-colors duration-300;
+  }
+
+  .prose {
+    @apply text-[var(--color-text)];
+  }
+  .prose h1, .prose h2, .prose h3, .prose h4 {
+    @apply text-[var(--color-text)] font-bold tracking-tight;
+  }
+  .prose a {
+    @apply text-[var(--color-primary)] no-underline hover:underline;
+  }
+  .prose code {
+    @apply bg-[var(--color-surface)] px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+  .prose pre {
+    @apply bg-[var(--color-bg)] border border-[var(--color-border)];
+  }
+  .prose pre code {
+    @apply bg-transparent p-0 text-[var(--color-text)];
+  }
+  .prose blockquote {
+    @apply border-l-4 border-[var(--color-primary)] pl-4 italic text-[var(--color-text-muted)];
+  }
+  .prose img {
+    @apply rounded-xl shadow-lg;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[var(--color-primary)];
+  }
+  .btn-primary {
+    @apply btn bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] shadow-lg shadow-[var(--color-primary)]/25;
+  }
+  .btn-secondary {
+    @apply btn bg-[var(--color-surface)] text-[var(--color-text)] border border-[var(--color-border)] hover:bg-[var(--color-border)];
+  }
+  .btn-ghost {
+    @apply btn text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)];
+  }
+
+  .card {
+    @apply bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl overflow-hidden transition-all duration-300 hover:border-[var(--color-primary)]/50 hover:shadow-xl hover:shadow-[var(--color-primary)]/10;
+  }
+  .section {
+    @apply py-16 md:py-24 lg:py-32;
+  }
+  .container {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}

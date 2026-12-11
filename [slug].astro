@@ -1,0 +1,136 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const allProjects = await getCollection('projects', ({ data }) => !data.draft && data.status === 'live');
+const currentIndex = allProjects.findIndex((p) => p.slug === entry.slug);
+const prevProject = allProjects[currentIndex + 1];
+const nextProject = allProjects[currentIndex - 1];
+---
+
+<Layout
+  title={data.seo?.title || data.title}
+  description={data.seo?.description || data.tagline}
+  ogImage={data.heroImage}
+>
+  <Header />
+
+  <main class="flex-1">
+    <header class="relative min-h-[55vh] flex items-end overflow-hidden pt-24">
+      <img src={data.heroImage} alt={data.title} class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/70 to-transparent" />
+      <div class="container relative z-10 pb-12">
+        <nav class="mb-6 text-sm text-[var(--color-text-muted)]" aria-label="Breadcrumb">
+          <ol class="flex items-center gap-2">
+            <li><a href="/" class="hover:text-[var(--color-primary)] transition">Home</a></li>
+            <li><Icon name="chevronRight" class="w-4 h-4" /></li>
+            <li><a href="/projects" class="hover:text-[var(--color-primary)] transition">Projects</a></li>
+            <li><Icon name="chevronRight" class="w-4 h-4" /></li>
+            <li aria-current="page" class="text-[var(--color-text)] truncate max-w-xs">{data.title}</li>
+          </ol>
+        </nav>
+
+        <div class="max-w-3xl">
+          <p class="text-[var(--color-primary)] font-medium mb-2">{data.role || 'Project'}</p>
+          <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-[var(--color-text)] mb-4">{data.title}</h1>
+          <p class="text-xl text-[var(--color-text-muted)] mb-8">{data.tagline}</p>
+
+          <div class="flex flex-wrap items-center gap-4 text-sm">
+            <div class="flex items-center gap-1.5 text-[var(--color-text-muted)]">
+              <Icon name="calendar" class="w-4 h-4" />
+              <span>
+                {data.startDate ? new Date(data.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long' }) : 'Ongoing'}
+                {data.endDate ? ` – ${new Date(data.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}` : ''}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              {data.tech.map((t: string) => (
+                <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-[var(--color-surface)]/80 border border-[var(--color-border)] text-[var(--color-text-muted)]">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <article class="section">
+      <div class="container max-w-4xl">
+        <div class="prose max-w-none text-[var(--color-text)]">
+          <Content />
+        </div>
+
+        {data.images && data.images.length > 0 && (
+          <div class="mt-16 grid gap-4 md:grid-cols-2">
+            {data.images.map((img: string, i: number) => (
+              <figure class="rounded-xl overflow-hidden border border-[var(--color-border)]">
+                <img src={img} alt={`${data.title} screenshot ${i + 1}`} loading="lazy" class="w-full h-auto" />
+              </figure>
+            ))}
+          </div>
+        )}
+
+        <div class="mt-16 pt-8 border-t border-[var(--color-border)] flex flex-wrap gap-4">
+          {data.links.live && (
+            <a href={data.links.live} target="_blank" rel="noopener noreferrer" class="btn-primary flex-1 sm:flex-none justify-center">
+              <Icon name="box" class="w-5 h-5" /> View Live Site
+            </a>
+          )}
+          {data.links.repo && (
+            <a href={data.links.repo} target="_blank" rel="noopener noreferrer" class="btn-secondary flex-1 sm:flex-none justify-center">
+              <Icon name="github" class="w-5 h-5" /> View Source Code
+            </a>
+          )}
+          {data.links.caseStudy && (
+            <a href={data.links.caseStudy} class="btn-ghost flex-1 sm:flex-none justify-center">
+              <Icon name="fileText" class="w-5 h-5" /> Read Case Study
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+
+    <nav class="section bg-[var(--color-surface)] border-t border-[var(--color-border)]" aria-label="Project Navigation">
+      <div class="container flex items-center justify-between gap-4">
+        {prevProject ? (
+          <a href={`/projects/${prevProject.slug}`} class="btn-secondary flex-1 justify-start group">
+            <Icon name="arrowLeft" class="w-5 h-5" />
+            <span class="flex flex-col text-left">
+              <span class="text-xs text-[var(--color-text-muted)]">Previous Project</span>
+              <span class="font-medium text-[var(--color-text)] group-hover:text-[var(--color-primary)] transition">{prevProject.data.title}</span>
+            </span>
+          </a>
+        ) : <div />}
+
+        <a href="/projects" class="btn-ghost px-6">All Projects</a>
+
+        {nextProject ? (
+          <a href={`/projects/${nextProject.slug}`} class="btn-secondary flex-1 justify-end group">
+            <span class="flex flex-col text-right">
+              <span class="text-xs text-[var(--color-text-muted)]">Next Project</span>
+              <span class="font-medium text-[var(--color-text)] group-hover:text-[var(--color-primary)] transition">{nextProject.data.title}</span>
+            </span>
+            <Icon name="arrowRight" class="w-5 h-5" />
+          </a>
+        ) : <div />}
+      </div>
+    </nav>
+  </main>
+
+  <Footer />
+</Layout>

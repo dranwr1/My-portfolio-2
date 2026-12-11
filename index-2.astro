@@ -1,0 +1,184 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+
+const site = (await getCollection('siteConfig'))[0].data;
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft && data.status === 'live')).sort(
+  (a, b) => new Date(b.data.startDate || 0).getTime() - new Date(a.data.startDate || 0).getTime()
+);
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 3);
+---
+
+<Layout title={site.seo.title} description={site.seo.description}>
+  <Header />
+
+  <main class="flex-1">
+    <section class="section min-h-screen flex items-center justify-center relative overflow-hidden pt-24">
+      <div class="container relative z-10 text-center">
+        <p class="text-[var(--color-primary)] font-medium mb-4 tracking-wide uppercase text-sm">Hello, I'm</p>
+        <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[var(--color-text)] mb-6">
+          {site.name}
+          <span class="block text-2xl md:text-3xl lg:text-4xl font-normal text-[var(--color-text-muted)] mt-3">{site.title}</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-lg md:text-xl text-[var(--color-text-muted)] mb-10 leading-relaxed">{site.tagline}</p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+          <a href="#projects" class="btn-primary text-lg px-8 py-4">View Work</a>
+          <a href="#contact" class="btn-secondary text-lg px-8 py-4">Get In Touch</a>
+        </div>
+        <div class="flex flex-wrap justify-center gap-8 text-sm text-[var(--color-text-muted)]">
+          {site.social.map((s) => (
+            <a
+              href={s.href}
+              class="flex items-center gap-1.5 hover:text-[var(--color-primary)] transition"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.ariaLabel || s.label}
+            >
+              <Icon name={s.icon} class="w-5 h-5" />
+              <span>{s.label}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-[var(--color-primary)]/10 rounded-full blur-3xl animate-blob" style="animation-delay: 0s;"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[var(--color-accent)]/10 rounded-full blur-3xl animate-blob" style="animation-delay: -2s;"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <div class="container">
+        <header class="text-center max-w-2xl mx-auto mb-16">
+          <h2 id="projects-heading" class="font-display text-3xl md:text-4xl font-bold text-[var(--color-text)] mb-4">Featured Work</h2>
+          <p class="text-[var(--color-text-muted)]">Selected projects showcasing recent challenges and solutions.</p>
+        </header>
+
+        {featuredProjects.length > 0 ? (
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredProjects.map((project) => (
+              <ProjectCard project={project} variant="featured" />
+            ))}
+          </div>
+        ) : (
+          <div class="text-center py-12 text-[var(--color-text-muted)]">
+            No featured projects yet. Add <code>featured: true</code> to a project in <code>src/content/projects/</code>.
+          </div>
+        )}
+
+        <div class="text-center mt-12">
+          <a href="/projects" class="btn-secondary inline-flex items-center gap-2">
+            View All Projects <Icon name="gitBranch" class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section bg-[var(--color-surface)] border-y border-[var(--color-border)]" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="grid gap-12 lg:grid-cols-2 items-start">
+          <div>
+            <h2 id="about-heading" class="font-display text-3xl md:text-4xl font-bold text-[var(--color-text)] mb-6">About Me</h2>
+            <div class="prose max-w-none text-[var(--color-text-muted)] leading-relaxed">
+              <p>{site.bio}</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xl font-semibold text-[var(--color-text)] mb-6">Tech Stack & Skills</h3>
+            <div class="space-y-8">
+              {site.skills.map((category) => (
+                <div>
+                  <h4 class="font-medium text-[var(--color-text)] mb-3 flex items-center gap-2">
+                    <Icon name="code" class="w-5 h-5 text-[var(--color-primary)]" />
+                    {category.category}
+                  </h4>
+                  <div class="flex flex-wrap gap-2">
+                    {category.items.map((skill) => (
+                      <span class="px-3 py-1.5 text-sm font-medium rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] flex items-center gap-1.5">
+                        {skill.icon && <Icon name={skill.icon} class="w-4 h-4 text-[var(--color-primary)]" />}
+                        {skill.name}
+                        {skill.proficiency && (
+                          <span class="flex gap-0.5 ml-1" aria-label={`Proficiency: ${skill.proficiency}/5`}>
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <span
+                                class="w-2.5 h-2.5 rounded-full transition-colors"
+                                style={`background: ${i < (skill.proficiency || 0) ? 'var(--color-primary)' : 'var(--color-border)'}`}
+                              />
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section" aria-labelledby="contact-heading">
+      <div class="container text-center max-w-3xl">
+        <h2 id="contact-heading" class="font-display text-3xl md:text-4xl font-bold text-[var(--color-text)] mb-4">Let's Connect</h2>
+        <p class="max-w-xl mx-auto text-[var(--color-text-muted)] mb-10">
+          Reach out directly through email, WhatsApp, or any of my social profiles below.
+        </p>
+
+        <div class="grid gap-4 sm:grid-cols-2 mb-8 text-left">
+          <a href={`mailto:${site.email}`} class="card p-4 flex items-center gap-3">
+            <Icon name="mail" class="w-5 h-5 text-[var(--color-primary)]" />
+            <div>
+              <div class="text-xs text-[var(--color-text-muted)]">Email</div>
+              <div class="text-sm font-medium text-[var(--color-text)]">{site.email}</div>
+            </div>
+          </a>
+
+          {site.phone && (
+            <a href={`tel:${site.phone.replace(/\s+/g, '')}`} class="card p-4 flex items-center gap-3">
+              <Icon name="phone" class="w-5 h-5 text-[var(--color-primary)]" />
+              <div>
+                <div class="text-xs text-[var(--color-text-muted)]">Phone</div>
+                <div class="text-sm font-medium text-[var(--color-text)]">{site.phone}</div>
+              </div>
+            </a>
+          )}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href={`mailto:${site.email}`} class="btn-primary text-base px-6 py-3">
+            <Icon name="mail" class="w-5 h-5" /> Send Email
+          </a>
+          {site.whatsapp && (
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" class="btn-secondary text-base px-6 py-3">
+              WhatsApp
+            </a>
+          )}
+          {site.social.map((s) => (
+            <a href={s.href} target="_blank" rel="noopener noreferrer" class="btn-secondary text-base px-5 py-3">
+              <Icon name={s.icon} class="w-4 h-4" /> {s.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <style is:global>
+    @keyframes blob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -50px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+    .animate-blob {
+      animation: blob 7s infinite;
+    }
+  </style>
+</Layout>

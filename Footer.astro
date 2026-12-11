@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+
+const site = (await getCollection('siteConfig'))[0].data;
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div class="container py-12 md:py-16">
+    <div class="grid gap-8 md:grid-cols-3 lg:grid-cols-4">
+      <div class="lg:col-span-2">
+        <a href="/" class="font-display font-bold text-2xl text-[var(--color-text)]">{site.name}</a>
+        <p class="mt-4 max-w-xs text-[var(--color-text-muted)]">{site.tagline}</p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          {site.social.map((s) => (
+            <a
+              href={s.href}
+              class="text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition"
+              aria-label={s.ariaLabel || s.label}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name={s.icon} class="w-5 h-5" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-semibold">Navigate</h3>
+        <ul class="mt-4 space-y-2">
+          {site.nav.map((item) => (
+            <li>
+              <a href={item.href} class="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition">
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-semibold">Connect</h3>
+        <address class="mt-4 not-italic text-sm text-[var(--color-text-muted)] space-y-2 flex flex-col">
+          <a href={`mailto:${site.email}`} class="hover:text-[var(--color-primary)] transition">{site.email}</a>
+          {site.phone && <a href={`tel:${site.phone.replace(/\s+/g, '')}`} class="hover:text-[var(--color-primary)] transition">{site.phone}</a>}
+          {site.location && <span>{site.location}</span>}
+        </address>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-8 border-t border-[var(--color-border)] flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-[var(--color-text-muted)]">
+      <p>© {year} {site.name}. Built with Astro & Tailwind.</p>
+      <p>All rights reserved.</p>
+    </div>
+  </div>
+</footer>

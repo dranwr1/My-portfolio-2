@@ -1,0 +1,16 @@
+---
+---
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Content Manager</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body style="font-family: system-ui, sans-serif; padding: 2rem; background: #0f172a; color: #f8fafc;">
+    <p>Loading CMS... If this persists, run <code>npm run cms:build</code> and configure authentication on your host.</p>
+    <script>
+      if (import.meta.env.PROD) window.location.href = '/admin/';
+    </script>
+  </body>
+</html>

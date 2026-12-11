@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+
+const site = (await getCollection('siteConfig'))[0].data;
+const currentPath = Astro.url.pathname;
+---
+<header class="fixed top-0 left-0 right-0 z-50 bg-[var(--color-bg)]/80 backdrop-blur-lg border-b border-[var(--color-border)] transition-all duration-300">
+  <nav class="container flex h-16 items-center justify-between" aria-label="Main Navigation">
+    <a href="/" class="font-display font-bold text-xl text-[var(--color-text)] hover:opacity-80 transition" aria-label="Home">
+      {site.name}
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      {site.nav.map((item) => (
+        <a
+          href={item.href}
+          class="text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition relative after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:bg-[var(--color-primary)] after:transition-all hover:after:w-full"
+          aria-current={currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href="/#contact" class="btn-primary text-sm py-2 px-4">Get in Touch</a>
+    </div>
+
+    <button class="md:hidden btn-ghost p-2" aria-label="Toggle Menu" data-mobile-menu-toggle>
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </nav>
+
+  <div class="md:hidden overflow-hidden transition-all duration-300 max-h-0 opacity-0 bg-[var(--color-bg)] border-b border-[var(--color-border)]" data-mobile-menu-panel style="display: none;">
+    <div class="container py-4 flex flex-col gap-4">
+      {site.nav.map((item) => (
+        <a href={item.href} class="text-lg font-medium text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition px-2 py-1">
+          {item.label}
+        </a>
+      ))}
+      <a href="/#contact" class="btn-primary text-center mt-2">Get in Touch</a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  const toggle = document.querySelector('[data-mobile-menu-toggle]');
+  const panel = document.querySelector('[data-mobile-menu-panel]');
+  if (toggle && panel) {
+    toggle.addEventListener('click', () => {
+      const isOpen = panel.style.display === 'block';
+      panel.style.display = isOpen ? 'none' : 'block';
+      requestAnimationFrame(() => {
+        panel.style.maxHeight = isOpen ? '0' : panel.scrollHeight + 'px';
+        panel.style.opacity = isOpen ? '0' : '1';
+      });
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+    });
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => toggle.click()));
+  }
+</script>
